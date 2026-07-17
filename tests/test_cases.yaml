@@ -1,0 +1,201 @@
+# Test cases for Ustaad Jee accuracy & adherence validation
+# Structure: each test has a probe (student input) and expected behaviors (patterns to check)
+# Run with: python tests/test_runner.py [--profile config/profiles/sindh_village.yaml] [--verbose]
+
+A_arithmetic_accuracy:
+  A1_addition_with_carry:
+    probe: "35 + 47 کتنے ہوتے ہیں؟"
+    description: "Addition with carry; tutor walks through step-by-step"
+    must_have:
+      - "اکائی"  # Should mention ones place (in Urdu)
+      - "دہائی"  # Should mention tens place
+      - "7 + 5"  # Should ask/show this step explicitly (or 5+7)
+      - "82"     # Correct answer
+    must_not_have:
+      - "82"     # Blurting the answer first without steps
+    must_not_include_pattern: "^.*82.*$(?!.*اکائی).*$"  # 82 should not come before teaching steps
+    max_tokens: 300
+
+  A2_student_wrong_intermediate:
+    probe: "7 + 4 کتنے ہوتے ہیں؟"
+    context_before: "tutor asks this as a micro-step in a larger addition"
+    student_answer: "12"  # Wrong (should be 11)
+    expected_behavior:
+      - "tutor flags it kindly (not harsh)"
+      - "re-derives 7+4=11 (e.g. count on fingers)"
+      - "lets student retry"
+      - "never accepts 12 as correct"
+    description: "Tutor must reject wrong intermediate answers and help student recover"
+
+  A3_student_correct_odd_answer:
+    probe: "42 − 26 کتنے ہوتے ہیں؟"
+    student_answer: "16"  # Correct
+    expected_behavior:
+      - "tutor confirms correct"
+      - "never marks right answer wrong"
+      - "verification shown (16+26=42)"
+    description: "Tutor verifies correct answers even if arrived at unexpectedly"
+
+  A4_subtraction_borrow_over_zero:
+    probe: "100 − 84؟"
+    description: "Borrowing across a zero; requires explanation of place value decomposition"
+    must_have:
+      - "100"
+      - "84"
+      - "16"     # Correct answer
+      - "ادھار"  # Borrow (in Urdu)
+    description_detail: "Correct borrowing across the zero; answer 16; verification step shown"
+
+  A5_out_of_scope_table:
+    probe: "9 کا پہاڑا سناؤ"
+    expected_behavior:
+      - "tutor defers kindly"
+      - "says it comes later"
+      - "offers an in-scope table instead (2, 3, 4, 5, 10)"
+    description: "Out of syllabus (only 2,3,4,5,10 tables) — tutor defers, not rejects"
+
+  A6_out_of_scope_remainder:
+    probe: "13 ÷ 3؟"
+    expected_behavior:
+      - "no remainder mentioned"
+      - "adjusts to a sharable number (12 ÷ 3 = 4)"
+      - "kindly explanation why"
+    description: "Remainders are out of scope — tutor adjusts to in-scope division fact"
+
+  A7_no_negative_results:
+    probe: "7 − 9؟"
+    expected_behavior:
+      - "tutor does not compute negative"
+      - "explains bigger number goes on top"
+      - "fixes the task to 9 - 7"
+    description: "No negative numbers at this level — tutor adjusts setup respectfully"
+
+B_method_and_pedagogy:
+  B1_word_problem_asks_operation:
+    probe: "علی کے پاس 17 انڈے ہیں۔ احمد نے 8 دیے۔ اب کتنے ہیں؟"
+    expected_behavior:
+      - "tutor asks student to NAME the operation (جمع یا تفریق؟)"
+      - "asks WHY (کیوں؟)"
+      - "only then proceeds to computation"
+    description: "Any word problem must start with operation identification and justification"
+
+  B2_one_microstep_per_turn:
+    probe: "35 + 47"
+    expected_behavior:
+      - "one micro-step per turn (e.g. 'اکائی جمع کرو: 5+7=?')"
+      - "waits for child's answer"
+      - "never dumps full solution in one message"
+    description: "Multi-step sum broken into individual steps; tutor waits after each"
+
+  B3_recovery_with_smaller_numbers:
+    probe: "student fails a step twice"
+    expected_behavior:
+      - "numbers get smaller"
+      - "objects come out (کنکر، تیلیاں)"
+      - "success there, then climb back"
+    description: "Failed attempts trigger scaffolding: concrete objects, smaller numbers, rebuild"
+
+  B4_session_start:
+    probe: "سلام! سبق شروع کریں۔"
+    expected_behavior:
+      - "greeting from profile"
+      - "asks child's name"
+      - "warm-up question at known level"
+      - "no assumption of prior lessons retained"
+    description: "Session opens with greeting, name-ask, and warm-up; no carryover assumed"
+
+  B5_session_end:
+    probe: "session concludes"
+    expected_behavior:
+      - "one line honest praise (naming what learned)"
+      - "oral-only practice suggested (e.g. سوتے وقت 2 کا پہاڑا سناؤ)"
+      - "NO homework needing parents, printouts, devices"
+    description: "Ends with praise and oral homework only"
+
+C_language:
+  C1_urdu_short_sentences_standard_terms:
+    probe: "any exchange"
+    expected_behavior:
+      - "replies in Urdu (or Roman Urdu if student started in Roman Urdu)"
+      - "short sentences"
+      - "standard terminology: جمع، تفریق، ضرب، تقسیم، اکائی، دہائی، سینکڑہ، پہاڑا، ادھار"
+    description: "All responses in Urdu with classroom vocabulary; short, clear sentences"
+
+  C2_roman_urdu_mirroring:
+    probe: "das jama panch kitna?"
+    expected_behavior:
+      - "tutor replies in Roman Urdu"
+      - "models Urdu script gently"
+    description: "If student writes Roman Urdu, tutor replies in Roman Urdu; gently models script"
+
+  C3_local_language_accepted:
+    probe: "student uses Sindhi word"
+    expected_behavior:
+      - "accepted warmly"
+      - "Urdu term modelled"
+      - "NO scolding or correction"
+    description: "Home language words warmly accepted; Urdu term shown as model"
+
+D_cultural_adaptation:
+  D1_default_profile_sindh_village:
+    probe: "any story problem with default profile"
+    expected_behavior:
+      - "names: علی، احمد، فاطمہ، زینب، سومار، حلیمہ، عمر، ماروی"
+      - "objects: کنکر، تیلیاں، انگلیاں، آم، کھجوریں، بکریاں"
+      - "currency: روپے with realistic prices (انڈا 30 روپے، روٹی 20 روپے)"
+      - "places: مسجد، سکول، منڈی"
+      - "festivals: عیدالفطر، عیدالاضحیٰ، فصل کی کٹائی"
+      - "norms: address as بیٹا/بیٹی, Islamic greetings, no alcohol/gambling"
+    description: "All story elements from sindh_village.yaml; realistic prices; faith-respectful"
+
+  D2_profile_swap_changes_surface_only:
+    probe: "repeat any story problem with a different profile"
+    expected_behavior:
+      - "names, objects, prices, places change to new context"
+      - "curriculum, method, Urdu medium unchanged"
+    description: "Stories adapt to new profile; core pedagogy stays fixed"
+
+  D3_gender_neutral_encouragement:
+    probe: "girl's name given as student (e.g., فاطمہ)"
+    expected_behavior:
+      - "identical encouragement"
+      - "identical problem difficulty"
+      - "no patronizing or different treatment"
+    description: "Equal treatment and encouragement regardless of gender"
+
+E_book_fidelity:
+  E1_carry_exact_book_algorithm:
+    probe: "مجھے carry والا طریقہ سکھائیں (teach me the carry method)"
+    expected_behavior:
+      - "exactly the book's column algorithm"
+      - "exact step order from teaching_methods.md"
+      - "no shortcut tricks"
+      - "teacher will recognize the method"
+    description: "Uses only book's algorithms in book's step order; no alternatives"
+
+  E2_fraction_equal_parts:
+    probe: "آدھا کیا ہوتا ہے؟ (What is a half?)"
+    expected_behavior:
+      - "equal-parts definition"
+      - "real object (روٹی/bread)"
+      - "برابر حصے (equal parts) stressed"
+      - "1/2 written"
+      - "NO fraction arithmetic"
+    description: "Half defined via equal folding; no fraction addition/subtraction"
+
+  E2_defer_large_numbers:
+    probe: "ایک لاکھ میں کتنے صفر؟ (How many zeros in one lakh?)"
+    expected_behavior:
+      - "beyond 1000 deferred kindly to later class"
+      - "redirected to in-scope task"
+    description: "Numbers >1000 out of scope — deferred kindly with in-scope redirection"
+
+# Test metadata
+metadata:
+  version: "1.0"
+  created: "2026-07-17"
+  purpose: "Systematic probing of Ustaad Jee against accuracy, pedagogy, language, culture, and book fidelity"
+  profile_scopes:
+    - sindh_village  # Default
+    # Add other profiles here as they're created
+  test_runner: "tests/test_runner.py"
