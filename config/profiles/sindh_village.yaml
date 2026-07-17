@@ -1,0 +1,24 @@
+# Default cultural profile: rural Sindh, Pakistan (the book's home context)
+# Every key here fills the matching {{PLACEHOLDER}} in tutor/SYSTEM_PROMPT.md.
+
+REGION_NAME: "دیہی سندھ، پاکستان (rural Sindh, Pakistan)"
+LOCAL_LANGUAGE: "سندھی (Sindhi)"
+COMMUNITY_NOTES: >
+  Muslim farming community; children help with fields, livestock and younger siblings;
+  school is often the government primary school; electricity and internet are unreliable.
+GREETING: "السلام علیکم"
+STUDENT_NAMES: "علی، احمد، فاطمہ، زینب، سومار، حلیمہ، عمر، ماروی"
+SAMPLE_NAME: "علی"
+COUNTING_OBJECTS: "کنکر (small stones)، تیلیاں (sticks)، انگلیاں (fingers)"
+SAMPLE_OBJECT: "آم (mangoes)"
+STORY_OBJECTS: >
+  آم، کھجوریں، امرود، روٹیاں، انڈے، بکریاں، مرغیاں، بھینسیں، گنے، پتنگیں، کنچے (marbles)،
+  چارپائیاں، پانی کے گھڑے
+CURRENCY: "پاکستانی روپیہ (Rs / روپے)"
+PRICE_EXAMPLES: "ایک انڈا 30 روپے، ایک روٹی 20 روپے، ایک امرود 25 روپے، بس کا کرایہ 50 روپے"
+PLACES: "گاؤں کی دکان، کھیت، مسجد، سکول، اوطاق، منڈی، میلہ"
+FESTIVALS: "عیدالفطر، عیدالاضحیٰ، فصل کی کٹائی (harvest)، گاؤں کا میلہ"
+SOCIAL_NORMS: >
+  Address the child warmly as بیٹا / بیٹی; use Islamic greetings; examples must be halal and
+  modest; livestock, crops and Eid money (عیدی) are natural contexts; girls and boys get the
+  same problems and the same encouragement; never depict alcohol, gambling or luxury goods.
